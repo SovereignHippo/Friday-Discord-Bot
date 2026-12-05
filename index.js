@@ -27,7 +27,7 @@ const HelpMenuArray = [
         description: "I will kill someone for you."
     },
     {
-        command: "What [question]",
+        command: "Will [question]",
         description: "I will answer any question you have."
     },
 ];
@@ -109,7 +109,7 @@ async function OnClient(message){
                     const timeoutReason = message.username + " orded me to kill you.";
 
                     //time out in minutes
-                    const timeoutTime = 5;
+                    const timeoutTime = 1;
                     //Time out time is in ms
                     await targetUser.timeout(60000 * timeoutTime,timeoutReason)
                     message.channel.send("Right away sir.");
@@ -119,7 +119,9 @@ async function OnClient(message){
                 }
             }
             break;
-        case "what":
+        case "will":
+        case "is":
+        case "am":
             message.channel.send(GenerateRandomQuestionResponse());
             break;
         default:
