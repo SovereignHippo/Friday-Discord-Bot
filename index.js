@@ -28,7 +28,7 @@ const HelpMenuArray = [
     },
     {
         command: "Will [question]",
-        description: "I will answer any question you have."
+        description: "I will answer any question you might have."
     },
 ];
 
