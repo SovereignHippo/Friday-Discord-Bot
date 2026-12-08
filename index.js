@@ -4,6 +4,14 @@ import {GenerateRandomQuestionResponse} from './data/questionResponses.js';
 import dotenv from 'dotenv';
 dotenv.config();
 
+const BENNYUSERID = "307955867574206464";
+const ZACAHRYUSERID = '405849039649767424';
+const COLEUSERID = '606323576714559489';
+const BRANDONUSERID = '606711280291545099';
+const AMELLIAUSERID = '863884815304491009';
+const NOAHUSERID ='783355827545309194';
+const SUBORDIANTEHIPPOUSERID = '1091587195971833886';
+
 // Create a new client instance and define intents
 const client = new Client({ 
     intents: [
@@ -46,15 +54,32 @@ async function OnClient(message){
     // Prevent the bot from responding to itself
     if (message.author.bot) return;
 
+    //Check if someone is @ing the bot
+    if (message.mentions.has(client.user.id)) {
+        RespondToAnAt(message);
+        return;
+    }
+
     //lower case the message
     let messageText = message.content.toLowerCase();
 
     //check for wake word
     if(messageText.substring(0,WakeWord.length) != WakeWord) return;
 
-    //sets messageText to only the message after frifay
+    //sets messageText to only the message after the wake word
     let messageArray = messageText.split(" ");
 
+    //Check for general statements
+        if(messageText.has("joke")){
+            message.channel.send(await getJokeQuote());
+            return;
+        }
+        if(messageText.has('quote')){
+            message.channel.send(await getInsperationalQuote());
+            return;
+        }
+
+    //Makeshift commands
     switch(messageArray[1]){
 
         case "help":
@@ -127,6 +152,9 @@ async function OnClient(message){
         default:
             message.channel.send("What do you want?");
     }
+
+
+    
     
 }
 
@@ -140,6 +168,66 @@ function CombineArrayString(startingIndex){
     return finalMessage;
 }
 
+async function RespondToAnAt(message){
+    let response = 'error';
+        switch(message.author.id){
+            case BENNYUSERID:
+                response = await getInsperationalQuote();
+                break;
+            case BRANDONUSERID:
+                response = await getJokeQuote();
+                break;
+            case ZACAHRYUSERID:
+                response = RandomArrayValue(["Yuppies", "Yes!", "Yes Sir!", "Absolutly!", "100%!", "Ya", "Da", "Si", "Hai", "Wee Wee", "Totally!","For Sure!","That is Correct!","😁👍"]);
+                break;
+            case COLEUSERID:
+                response = 'Ello govna';
+                break;
+            case AMELLIAUSERID:
+                response = await getJokeQuote();
+                break;
+            case NOAHUSERID:
+                response = "Hello Noah";
+                break;
+            case SUBORDIANTEHIPPOUSERID:
+                response = RandomArrayValue(["⍑ᒷꖎ!¡ ᒲᒷ","⎓∷ᒷᒷ ᒲ|| ᓭ𝙹⚍ꖎ",'╎ᒲ ℸ ̣∷ᔑ!¡!¡ᒷ↸','ᓭᒷℸ ̣ ᒲᒷ ⎓∷ᒷᒷ','╎ ᒷリ⍊𝙹ꖌᒷ ℸ ̣⍑ᒷ ᔑリᓵ╎ᒷリℸ ̣ !¡𝙹∴ᒷ∷ᓭ']);
+                break;
+            default:
+                response = "WHO ARE YOU!";
+                break;
+        }
+        message.channel.send(response);
+}
+
+async function getInsperationalQuote(){
+    
+    try {
+        const response = await fetch("https://zenquotes.io/api/random");
+        const data = await response.json();
+
+        return `${data[0].q} - ${data[0].a}`;
+    } catch (error) {
+        console.log("Inpirational Quote fetching error: " + error);
+    }
+}
+
+async function getJokeQuote(){
+    try {
+        const response = await fetch('https://v2.jokeapi.dev/joke/Miscellaneous,Dark,Pun?blacklistFlags=religious,political,racist,sexist&type=single');
+        const data = await response.json();
+        return data.joke;
+
+    } catch (error) {
+        console.log("Joke Quote fetching error: " + error);
+        return "error";
+    }
+}
+
+function RandomArrayValue(array){
+    if(array.length == 0) return;
+    const index = Math.floor(Math.random() * (array.length))
+    return array[index];
+}
 
 
 // Log in to Discord with your client's token
