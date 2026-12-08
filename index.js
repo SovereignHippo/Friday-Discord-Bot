@@ -58,17 +58,17 @@ async function OnClient(message){
     let messageText = message.content.toLowerCase();
 
     //check for wake word
-    if(messageText.substring(0,WakeWord.length) != WakeWord) return;
+    if(messageText.substring(0,WakeWord.length) != WakeWord && !message.mentions.has(client.user.id)) return;
 
     //sets messageText to only the message after the wake word
     let messageArray = messageText.split(" ");
 
     //Check for general statements
-        if(messageText.has("joke")){
+        if(messageText.includes("joke")){
             message.channel.send(await getJokeQuote());
             return;
         }
-        if(messageText.has('quote')){
+        if(messageText.includes('quote')){
             message.channel.send(await getInsperationalQuote());
             return;
         }
