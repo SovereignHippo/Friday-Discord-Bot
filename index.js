@@ -54,12 +54,6 @@ async function OnClient(message){
     // Prevent the bot from responding to itself
     if (message.author.bot) return;
 
-    //Check if someone is @ing the bot
-    if (message.mentions.has(client.user.id)) {
-        RespondToAnAt(message);
-        return;
-    }
-
     //lower case the message
     let messageText = message.content.toLowerCase();
 
@@ -150,6 +144,15 @@ async function OnClient(message){
             message.channel.send(GenerateRandomQuestionResponse());
             break;
         default:
+            //No commands have been found
+
+            //Check if someone @ the bot
+            if (message.mentions.has(client.user.id)) {
+                RespondToAnAt(message);
+                return;
+            }
+
+            //True Default
             message.channel.send("What do you want?");
     }
 
