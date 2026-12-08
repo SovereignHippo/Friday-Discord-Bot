@@ -38,6 +38,10 @@ const HelpMenuArray = [
         command: "Will [question]",
         description: "I will answer any question you might have."
     },
+    {
+        command: "generate [prompt]",
+        description: "I will generate an image for you."
+    },
 ];
 
 // When the client is ready, run this code (only once)
@@ -71,6 +75,13 @@ async function OnClient(message){
         if(messageText.includes('quote')){
             message.channel.send(await getInsperationalQuote());
             return;
+        }
+
+
+        //string back togther everything after wake word and command
+        let realMessage = ''
+        for(let j = 2; j < messageArray.length; j++){
+            realMessage += messageArray[j] + " ";
         }
 
     //Makeshift commands
@@ -143,6 +154,10 @@ async function OnClient(message){
         case "am":
             message.channel.send(GenerateRandomQuestionResponse());
             break;
+        case "generate":
+            
+            message.channel.send(await SearchForImage(realMessage));
+            break;
         default:
             //No commands have been found
 
@@ -159,6 +174,16 @@ async function OnClient(message){
 
     
     
+}
+
+async function SearchForImage(query){
+    try {
+        const response = await fetch(`https://serpapi.com/search.json?engine=google&key=d9e08f737ac0c3640168e413ba9914dbc6c50f395f5f7a5b768a85d2386c45de&q=${query}&google_domain=google.com&hl=en&gl=us&tbm=isch&num=1`);
+        const data = await response.json();
+        return data.images_results[0].thumbnail;
+    } catch (error) {
+        console.log("Image fetching error: " + error);
+    }
 }
 
 function CombineArrayString(startingIndex){
