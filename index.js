@@ -215,7 +215,7 @@ client.on('interactionCreate', async (interaction) => {
         for(let user of nicknamesObject){
             if(interaction.options.get("user").user.username == user.username){
                 for(let name of user.nicknames){
-                    output = name + "\n";
+                    output += name + "\n";
                 }
                 interaction.reply(output);
                 return;
@@ -319,7 +319,7 @@ function CheckForNickName(word){
 function AddNickName(user, newNickName){
     let AUTHERFOUND = false;
     for(let i = 0; i < nicknamesObject.length; i++){
-        if(nicknamesObject[i].username.username == user){
+        if(nicknamesObject[i].username == user){
             nicknamesObject[i].nicknames.push(newNickName);
             AUTHERFOUND = true;
             break;
