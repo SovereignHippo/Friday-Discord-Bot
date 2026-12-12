@@ -59,7 +59,7 @@ client.once(Events.ClientReady, readyClient => {
     ReadNickNames();
 
     client.user.setActivity(
-    "Ready and waiting!",
+    "Ready and waiting sir!",
     {type: ActivityType.Listening,}
     )
 });
