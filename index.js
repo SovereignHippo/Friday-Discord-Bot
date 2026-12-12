@@ -1,7 +1,9 @@
 // Require the necessary discord.js classes
-import { Client, Events, GatewayIntentBits, Guild } from 'discord.js';
+import { Client, Events, GatewayIntentBits, Guild, ActivityType  } from 'discord.js';
 import {GenerateRandomQuestionResponse} from './data/questionResponses.js';
+//import {readfile, writefile} from "node:fs/promises";
 import dotenv from 'dotenv';
+import { readFile } from 'node:fs';
 dotenv.config();
 
 const BENNYUSERID = "307955867574206464";
@@ -11,6 +13,10 @@ const BRANDONUSERID = '606711280291545099';
 const AMELLIAUSERID = '863884815304491009';
 const NOAHUSERID ='783355827545309194';
 const SUBORDIANTEHIPPOUSERID = '1091587195971833886';
+
+const pathToNickNameJson = "./data/nicknames.json";
+
+let nicknamesObject;
 
 // Create a new client instance and define intents
 const client = new Client({ 
@@ -47,12 +53,22 @@ const HelpMenuArray = [
 // When the client is ready, run this code (only once)
 client.once(Events.ClientReady, readyClient => {
     console.log(`Ready! Logged in as ${readyClient.user.tag}`);
+
+
+    //remember the nicknames
+    ReadNickNames();
+
+    client.user.setActivity(
+    "Ready and waiting!",
+    {type: ActivityType.Listening,}
+    )
 });
 
 // Listen for messages and reply to a specific command
 client.on(Events.MessageCreate, message => {
     OnClient(message);
 });
+
 
 async function OnClient(message){
     // Prevent the bot from responding to itself
@@ -64,8 +80,17 @@ async function OnClient(message){
     //check for wake word
     if(messageText.substring(0,WakeWord.length) != WakeWord && !message.mentions.has(client.user.id)) return;
 
-    //sets messageText to only the message after the wake word
+    //makes a array that seperates each word
     let messageArray = messageText.split(" ");
+
+    //swap out any nicknames
+    for(let i = 0; i < messageArray; i++){
+        let username = CheckForNickName(messageArray[i]);
+        //If a username is found replace it
+        if(username){
+            messageArray[i] = username;
+        }
+    }
 
     //Check for general statements
         if(messageText.includes("joke")){
@@ -170,11 +195,17 @@ async function OnClient(message){
             //True Default
             message.channel.send("What do you want?");
     }
+};
 
+client.on('interactionCreate', async (interaction) => {
+    if(!interaction.isChatInputCommand()) return;
 
-    
-    
-}
+    if(interaction.commandName === 'set-nickname'){
+        AddNickName(interaction.options.get("user"),interaction.options.get("nickname"));
+        interaction.reply("Done!");
+    }
+
+});
 
 async function SearchForImage(query){
     try {
@@ -251,12 +282,80 @@ async function getJokeQuote(){
     }
 }
 
+//Checks for any nickname matches, returns null if no match was found
+function CheckForNickName(word){
+    //Search through all registered nicknames
+    for(let child of nicknamesObject){
+        for(let name of child.nicknames){
+            if(name == word){
+                //return the username
+                return child.username;
+            }
+        }
+    }
+    //return null if no nickname match was found
+    return null;
+}
+
+function AddNickName(user, newNickName){
+    let AUTHERFOUND = false;
+    for(let i = 0; i < nicknamesObject.length; i++){
+        if(nicknamesObject[i].user == user){
+            nicknamesObject[i].nicknames.push(newNickName);
+            AUTHERFOUND = true;
+            break;
+        }
+    }
+    if(!AUTHERFOUND){
+        //We need to add a new author
+        nicknamesObject.push({username:user,nicknames:[newNickName]})
+    }
+
+    writeJson(pathToNickNameJson, nicknamesObject);
+    
+}
+
 function RandomArrayValue(array){
     if(array.length == 0) return;
     const index = Math.floor(Math.random() * (array.length))
     return array[index];
 }
 
+async function ReadNickNames(){
+        readFile(pathToNickNameJson,'utf8', (err, rawData) => {
+            if(err){
+                console.error(err);
+                return;
+            }
+            const data = JSON.parse(rawData);
+            nicknamesObject = data.nicknamesObject;
+            
+        });
+        
+}
+
+async function readJson(filePath){
+        readFile(filePath,'utf8', (err, rawData) => {
+            if(err){
+                console.error(err);
+                return;
+            }
+            const data = JSON.parse(rawData);
+            return data;
+
+        });
+        
+}
+
+
+async function writeJson(filePath,data){
+    try{
+        const jsonString = JSON.stringify(data, null, 2);
+        await writeFile(filePath, jsonString, 'utf8', (err) => {});
+    }catch (error){
+        console.error("Error writing JSON:",error);
+    }
+}
 
 // Log in to Discord with your client's token
 client.login(process.env.DISCORD_TOKEN);
