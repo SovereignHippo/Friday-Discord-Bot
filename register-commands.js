@@ -1,6 +1,7 @@
-require('dotenv').config();
+import dotenv from 'dotenv';
+dotenv.config();
 
-const {REST, Routes, ApplicationCommandOptionType} = require('discord.js');
+import {REST, Routes, ApplicationCommandOptionType} from 'discord.js';
 
 const commands = [
     {

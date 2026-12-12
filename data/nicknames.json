@@ -1,8 +1,8 @@
-{
-    "nicknamesObject":[
-        {
-            "username":"sovereignhippo",
-            "nicknames": ["zach", "zachary"]
-        }
+[
+  {
+    "username": "sovereignhippo",
+    "nicknames": [
+      "zachary"
     ]
-}
+  }
+]

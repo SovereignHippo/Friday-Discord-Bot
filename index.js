@@ -3,7 +3,7 @@ import { Client, Events, GatewayIntentBits, Guild, ActivityType  } from 'discord
 import {GenerateRandomQuestionResponse} from './data/questionResponses.js';
 //import {readfile, writefile} from "node:fs/promises";
 import dotenv from 'dotenv';
-import { readFile } from 'node:fs';
+import { readFile, writeFile } from 'node:fs';
 dotenv.config();
 
 const BENNYUSERID = "307955867574206464";
@@ -71,129 +71,134 @@ client.on(Events.MessageCreate, message => {
 
 
 async function OnClient(message){
-    // Prevent the bot from responding to itself
-    if (message.author.bot) return;
+    try{
+        // Prevent the bot from responding to itself
+        if (message.author.bot) return;
 
-    //lower case the message
-    let messageText = message.content.toLowerCase();
+        //lower case the message
+        let messageText = message.content.toLowerCase();
 
-    //check for wake word
-    if(messageText.substring(0,WakeWord.length) != WakeWord && !message.mentions.has(client.user.id)) return;
+        //check for wake word
+        if(messageText.substring(0,WakeWord.length) != WakeWord && !message.mentions.has(client.user.id)) return;
 
-    //makes a array that seperates each word
-    let messageArray = messageText.split(" ");
+        //makes a array that seperates each word
+        let messageArray = messageText.split(" ");
 
-    //swap out any nicknames
-    for(let i = 0; i < messageArray; i++){
-        let username = CheckForNickName(messageArray[i]);
-        //If a username is found replace it
-        if(username){
-            messageArray[i] = username;
-        }
-    }
-
-    //Check for general statements
-        if(messageText.includes("joke")){
-            message.channel.send(await getJokeQuote());
-            return;
-        }
-        if(messageText.includes('quote')){
-            message.channel.send(await getInsperationalQuote());
-            return;
-        }
-
-
-        //string back togther everything after wake word and command
-        let realMessage = ''
-        for(let j = 2; j < messageArray.length; j++){
-            realMessage += messageArray[j] + " ";
-        }
-
-    //Makeshift commands
-    switch(messageArray[1]){
-
-        case "help":
-            let finalMessage = "--------------------------------------\n";
-            for(let i = 0; i < HelpMenuArray.length; i++){
-                finalMessage += "+" + HelpMenuArray[i].command + ": ";
-                finalMessage += HelpMenuArray[i].description + "\n";
+        //swap out any nicknames
+        for(let i = 0; i < messageArray.length; i++){
+            let username = CheckForNickName(messageArray[i]);
+            //If a username is found replace it
+            if(username){
+                messageArray[i] = username;
+                console.log(messageArray[i])
             }
-            finalMessage += "--------------------------------------"
-            message.channel.send(finalMessage);
-            break;
-        case "hello":
-            message.channel.send("Hello");
-            break;
-        case "say":
-            message.channel.send(CombineArrayString(2));
-            break;
-        case "kill":
+        }
 
-            if(messageArray[2]){ //message 2 is the name of the person to timeout
-
-                //user can timeout self
-                if(["me","myself","yourself"].includes(messageArray[2])){
-                    //set target to the user who sent it
-                    
-                    messageArray[2] = message.author.username;
-                }
-                //The user who is going to be banned
-                let targetUser;
-                try{
-                    //Find the refrence to the target user
-                    const matchingMembers = await message.guild.members.fetch({
-                    query: messageArray[2],
-                    limit: 1 // Fetch only the closest match
-                    });
-                    
-                    targetUser = matchingMembers.first();
-                }catch(error){
-                    console.error('Error fetching member:', error);
-                    message.channel.send("Error");
-                    return;
-                }
-
-                if(!targetUser){
-                    //Check if a user was found
-                    message.channel.send("Who is that?");
-                    return;
-                }
-                
-                try{
-                    //Time them out
-                    const timeoutReason = message.username + " orded me to kill you.";
-
-                    //time out in minutes
-                    const timeoutTime = 1;
-                    //Time out time is in ms
-                    await targetUser.timeout(60000 * timeoutTime,timeoutReason)
-                    message.channel.send("Right away sir.");
-                }catch(error){
-                    //Failed to time out for some reason
-                    message.channel.send("I'm not strong enough sir.");
-                }
+        //Check for general statements
+            if(messageText.includes("joke")){
+                message.channel.send(await getJokeQuote());
+                return;
             }
-            break;
-        case "will":
-        case "is":
-        case "am":
-            message.channel.send(GenerateRandomQuestionResponse());
-            break;
-        case "generate":
-            
-            message.channel.send(await SearchForImage(realMessage));
-            break;
-        default:
-            //No commands have been found
-
-            //Check if someone @ the bot
-            if (message.mentions.has(client.user.id)) {
-                RespondToAnAt(message);
+            if(messageText.includes('quote')){
+                message.channel.send(await getInsperationalQuote());
                 return;
             }
 
-            //True Default
-            message.channel.send("What do you want?");
+
+            //string back togther everything after wake word and command
+            let realMessage = ''
+            for(let j = 2; j < messageArray.length; j++){
+                realMessage += messageArray[j] + " ";
+            }
+
+        //Makeshift commands
+        switch(messageArray[1]){
+
+            case "help":
+                let finalMessage = "--------------------------------------\n";
+                for(let i = 0; i < HelpMenuArray.length; i++){
+                    finalMessage += "+" + HelpMenuArray[i].command + ": ";
+                    finalMessage += HelpMenuArray[i].description + "\n";
+                }
+                finalMessage += "--------------------------------------"
+                message.channel.send(finalMessage);
+                break;
+            case "hello":
+                message.channel.send("Hello");
+                break;
+            case "say":
+                message.channel.send(CombineArrayString(2));
+                break;
+            case "kill":
+
+                if(messageArray[2]){ //message 2 is the name of the person to timeout
+
+                    //user can timeout self
+                    if(["me","myself","yourself"].includes(messageArray[2])){
+                        //set target to the user who sent it
+                        
+                        messageArray[2] = message.author.username;
+                    }
+                    //The user who is going to be banned
+                    let targetUser;
+                    try{
+                        //Find the refrence to the target user
+                        const matchingMembers = await message.guild.members.fetch({
+                        query: messageArray[2],
+                        limit: 1 // Fetch only the closest match
+                        });
+                        
+                        targetUser = matchingMembers.first();
+                    }catch(error){
+                        console.error('Error fetching member:', error);
+                        message.channel.send("Error");
+                        return;
+                    }
+
+                    if(!targetUser){
+                        //Check if a user was found
+                        message.channel.send("Who is that?");
+                        return;
+                    }
+                    
+                    try{
+                        //Time them out
+                        const timeoutReason = message.username + " orded me to kill you.";
+
+                        //time out in minutes
+                        const timeoutTime = 1;
+                        //Time out time is in ms
+                        await targetUser.timeout(60000 * timeoutTime,timeoutReason)
+                        message.channel.send("Right away sir.");
+                    }catch(error){
+                        //Failed to time out for some reason
+                        message.channel.send("I'm not strong enough sir.");
+                    }
+                }
+                break;
+            case "will":
+            case "is":
+            case "am":
+                message.channel.send(GenerateRandomQuestionResponse());
+                break;
+            case "generate":
+                
+                message.channel.send(await SearchForImage(realMessage));
+                break;
+            default:
+                //No commands have been found
+
+                //Check if someone @ the bot
+                if (message.mentions.has(client.user.id)) {
+                    RespondToAnAt(message);
+                    return;
+                }
+
+                //True Default
+                message.channel.send("What do you want?");
+        }
+    }catch(error){
+        message.channel.send("Sorry something went wrong.");
     }
 };
 
@@ -201,7 +206,7 @@ client.on('interactionCreate', async (interaction) => {
     if(!interaction.isChatInputCommand()) return;
 
     if(interaction.commandName === 'set-nickname'){
-        AddNickName(interaction.options.get("user"),interaction.options.get("nickname"));
+        AddNickName(interaction.options.get("user").user.username,interaction.options.get("nickname").value);
         interaction.reply("Done!");
     }
 
@@ -300,7 +305,7 @@ function CheckForNickName(word){
 function AddNickName(user, newNickName){
     let AUTHERFOUND = false;
     for(let i = 0; i < nicknamesObject.length; i++){
-        if(nicknamesObject[i].user == user){
+        if(nicknamesObject[i].username.username == user){
             nicknamesObject[i].nicknames.push(newNickName);
             AUTHERFOUND = true;
             break;
@@ -328,7 +333,7 @@ async function ReadNickNames(){
                 return;
             }
             const data = JSON.parse(rawData);
-            nicknamesObject = data.nicknamesObject;
+            nicknamesObject = data;
             
         });
         
