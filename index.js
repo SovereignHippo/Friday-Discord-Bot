@@ -206,11 +206,13 @@ client.on('interactionCreate', async (interaction) => {
     if(!interaction.isChatInputCommand()) return;
 
     if(interaction.commandName === 'add-nickname'){
+        interaction.deferReply({ephemeral: true});
         AddNickName(interaction.options.get("user").user.username,interaction.options.get("nickname").value);
-        interaction.reply("Done!");
+        interaction.editReply("Done!");
     }
 
     if(interaction.commandName === "nickname-list"){
+        interaction.deferReply({ephemeral: true});
         let output = "";
         for(let user of nicknamesObject){
             if(interaction.options.get("user").user.username == user.username){
@@ -221,7 +223,7 @@ client.on('interactionCreate', async (interaction) => {
                 return;
             }
         }
-        interaction.reply("No nicknames registered for that user, sir.")
+        interaction.editReply("No nicknames registered for that user, sir.")
     }
 
 });
