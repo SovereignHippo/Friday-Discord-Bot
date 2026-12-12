@@ -5,7 +5,7 @@ import {REST, Routes, ApplicationCommandOptionType} from 'discord.js';
 
 const commands = [
     {
-        name: 'set-nickname',
+        name: 'add-nickname',
         description: "Set a nickname",
         options:[
             {
@@ -18,6 +18,18 @@ const commands = [
                 name:"nickname",
                 description:"The nick name you would like to give.",
                 type: ApplicationCommandOptionType.String,
+                required: true,
+            }
+        ]
+    },
+    {
+        name: 'nickname-list',
+        description: "List someones nicknames",
+        options:[
+            {
+                name:"user",
+                description:"The user whos nicknames to list.",
+                type: ApplicationCommandOptionType.User,
                 required: true,
             }
         ]
