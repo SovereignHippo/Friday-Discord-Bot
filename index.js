@@ -205,7 +205,7 @@ client.on('interactionCreate', async (interaction) => {
     if(!interaction.isChatInputCommand()) return;
 
     if(interaction.commandName === 'add-nickname'){
-        
+        interaction.reply(`Adding new nickname for ${interaction.options.get("user").user.username}`);
         AddNickName(interaction.options.get("user").user.username,interaction.options.get("nickname").value);
         interaction.reply("Done!");
     }
