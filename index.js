@@ -50,12 +50,13 @@ const HelpMenuArray = [
     },
     {
         command: "generate [prompt]",
-        description: "I will generate an image for you."
+        description: "I will generate an image for you or a random one."
     },
     {
-        command: "random",
-        description: "Generates a random photo or video."
+        command: "summon [user]",
+        description: "I will summon anyone or everyone."
     },
+    
 ];
 
 // When the client is ready, run this code (only once)
@@ -97,7 +98,7 @@ async function OnClient(message){
             //If a username is found replace it
             if(username){
                 messageArray[i] = username;
-                console.log(messageArray[i])
+                //console.log(messageArray[i])
             }
         }
 
@@ -189,13 +190,28 @@ async function OnClient(message){
                 message.channel.send(GenerateRandomQuestionResponse());
                 break;
             case "generate":
+                if(messageArray[2] == "random"){
+                    SendRandomFromRandom(message);
+                    break;
+                }
                 message.channel.send(await SearchForImage(realMessage));
                 break;
-            case "random":
-                // const file = await GetRandomFile(pathToRandomFile);
-                // console.log(file);
-                // message.channel.send({content:"Here you go Sir.",files:[await GetRandomFile(pathToRandomFile)]});
-                SendRandomFromRandom(message);
+            case "summon":
+                if(messageArray[2] == "all" || messageArray[2] == "everyone"){
+                    message.channel.send(`@everone you have been summoned!`);
+                }else if(realMessage == "the boys" || realMessage == "the squad"){
+                    message.channel.send(`@${ZACAHRYUSERID} @${COLEUSERID} @${BRANDONUSERID}`);
+                }else{
+                    let targetUser = await FindUser(message, messageArray[2]);
+
+                    //Check if a target was found
+                    if(!targetUser){
+                        message.channel.send("Sorry sir, I don't know who that is.");
+                        break;
+                    }
+
+                    message.channel.send(`${targetUser} you have been summoned!`);
+                }
                 break;
             default:
                 //No commands have been found
@@ -393,34 +409,53 @@ async function writeJson(filePath,data){
 
 //sends a file from the Random folder
 async function SendRandomFromRandom(message){
-try{
-    const pathToRandomFile = "./data/Random";
+    try{
+        const pathToRandomFile = "./data/Random";
 
-    fs.readdir(path.join(process.cwd(), pathToRandomFile), (err, files) => {
+        fs.readdir(path.join(process.cwd(), pathToRandomFile), (err, files) => {
 
-    //console.log(err, files)
+        //console.log(err, files)
 
-    let max = files.length - 1;
-    let min = 0;
+        let max = files.length - 1;
+        let min = 0;
 
-    let index = Math.round(Math.random() * (max - min) + min);
-    let file = files[index];
+        let index = Math.round(Math.random() * (max - min) + min);
+        let file = files[index];
 
-    //console.log(pathToRandomFile + "/" + file);
+        //console.log(pathToRandomFile + "/" + file);
 
-    const attachment = new AttachmentBuilder(pathToRandomFile + "/" + file);
+        const attachment = new AttachmentBuilder(pathToRandomFile + "/" + file);
 
-    
-    //console.log(attachment);
+        
+        //console.log(attachment);
 
-    message.channel.send({content:"Here you go Sir.",files:[attachment]});
+        message.channel.send({content:"Here you go Sir.",files:[attachment]});
 
-});
-}catch(error){
-    console.error(error);
+    });
+    }catch(error){
+        console.error(error);
 
-    message.channel.send("Sorry sir, something went wrong with the randomizer.");
+        message.channel.send("Sorry sir, something went wrong with the randomizer.");
+    }
 }
+
+//given a username will return the user object
+async function FindUser(message, username){
+    let targetUser;
+    try{
+        //Find the refrence to the target user
+        const matchingMembers = await message.guild.members.fetch({
+        query: username,
+        limit: 1 // Fetch only the closest match
+        });
+        
+        targetUser = matchingMembers.first();
+    }catch(error){
+        console.error('Error fetching member:', error);
+        return;
+    }
+
+    return targetUser;
 }
 
 // Log in to Discord with your client's token
