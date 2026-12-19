@@ -49,11 +49,11 @@ const HelpMenuArray = [
         description: "I will answer any question you might have."
     },
     {
-        command: "generate [prompt]",
+        command: "Generate [prompt]",
         description: "I will generate an image for you or a random one."
     },
     {
-        command: "summon [user]",
+        command: "Summon [user]",
         description: "I will summon anyone or everyone."
     },
     
