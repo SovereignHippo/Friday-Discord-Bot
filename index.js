@@ -1,9 +1,12 @@
 // Require the necessary discord.js classes
-import { Client, Events, GatewayIntentBits, Guild, ActivityType  } from 'discord.js';
+import { Client, Events, GatewayIntentBits, Guild, ActivityType, AttachmentBuilder } from 'discord.js';
 import {GenerateRandomQuestionResponse} from './data/questionResponses.js';
 //import {readfile, writefile} from "node:fs/promises";
 import dotenv from 'dotenv';
 import { readFile, writeFile } from 'node:fs';
+import fs from 'fs';
+import path from 'path';
+import { describe } from 'node:test';
 dotenv.config();
 
 const BENNYUSERID = "307955867574206464";
@@ -15,6 +18,7 @@ const NOAHUSERID ='783355827545309194';
 const SUBORDIANTEHIPPOUSERID = '1091587195971833886';
 
 const pathToNickNameJson = "./data/nicknames.json";
+
 
 let nicknamesObject;
 
@@ -48,12 +52,15 @@ const HelpMenuArray = [
         command: "generate [prompt]",
         description: "I will generate an image for you."
     },
+    {
+        command: "random",
+        description: "Generates a random photo or video."
+    },
 ];
 
 // When the client is ready, run this code (only once)
 client.once(Events.ClientReady, readyClient => {
     console.log(`Ready! Logged in as ${readyClient.user.tag}`);
-
 
     //remember the nicknames
     ReadNickNames();
@@ -184,6 +191,12 @@ async function OnClient(message){
             case "generate":
                 message.channel.send(await SearchForImage(realMessage));
                 break;
+            case "random":
+                // const file = await GetRandomFile(pathToRandomFile);
+                // console.log(file);
+                // message.channel.send({content:"Here you go Sir.",files:[await GetRandomFile(pathToRandomFile)]});
+                SendRandomFromRandom(message);
+                break;
             default:
                 //No commands have been found
 
@@ -198,6 +211,7 @@ async function OnClient(message){
         }
     }catch(error){
         message.channel.send("Sorry something went wrong.");
+        console.error(error);
     }
 };
 
@@ -375,6 +389,32 @@ async function writeJson(filePath,data){
     }catch (error){
         console.error("Error writing JSON:",error);
     }
+}
+
+//sends a file from the Random folder
+async function SendRandomFromRandom(message){
+    const pathToRandomFile = "./data/Random";
+
+    fs.readdir(path.join(process.cwd(), pathToRandomFile), (err, files) => {
+
+    //console.log(err, files)
+
+    let max = files.length - 1;
+    let min = 0;
+
+    let index = Math.round(Math.random() * (max - min) + min);
+    let file = files[index];
+
+    //console.log(pathToRandomFile + "/" + file);
+
+    const attachment = new AttachmentBuilder(pathToRandomFile + "/" + file);
+
+    
+    //console.log(attachment);
+
+    message.channel.send({content:"Here you go Sir.",files:[attachment]});
+
+});
 }
 
 // Log in to Discord with your client's token
