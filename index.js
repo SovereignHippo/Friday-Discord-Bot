@@ -393,6 +393,7 @@ async function writeJson(filePath,data){
 
 //sends a file from the Random folder
 async function SendRandomFromRandom(message){
+try{
     const pathToRandomFile = "./data/Random";
 
     fs.readdir(path.join(process.cwd(), pathToRandomFile), (err, files) => {
@@ -415,6 +416,11 @@ async function SendRandomFromRandom(message){
     message.channel.send({content:"Here you go Sir.",files:[attachment]});
 
 });
+}catch(error){
+    console.error(error);
+
+    message.channel.send("Sorry sir, something went wrong with the randomizer.");
+}
 }
 
 // Log in to Discord with your client's token
