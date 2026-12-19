@@ -197,11 +197,11 @@ async function OnClient(message){
                 message.channel.send(await SearchForImage(realMessage));
                 break;
             case "summon":
-                console.log(realMessage)
+                
                 if(messageArray[2] == "all" || messageArray[2] == "everyone"){
                     message.channel.send(`@everone you have been summoned!`);
                 }else if(messageArray[2] == "the"){
-                    message.channel.send(`@${ZACAHRYUSERID} @${COLEUSERID} @${BRANDONUSERID}`);
+                    message.channel.send(`<@${ZACAHRYUSERID}> <@${COLEUSERID}> <@${BRANDONUSERID}>`);
                 }else{
                     let targetUser = await FindUser(message, messageArray[2]);
 
