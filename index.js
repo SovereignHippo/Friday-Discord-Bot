@@ -199,7 +199,7 @@ async function OnClient(message){
             case "summon":
                 
                 if(messageArray[2] == "all" || messageArray[2] == "everyone"){
-                    message.channel.send(`@everone you have been summoned!`);
+                    message.channel.send(`@everyone you have been summoned!`);
                 }else if(messageArray[2] == "the"){
                     message.channel.send(`<@${ZACAHRYUSERID}> <@${COLEUSERID}> <@${BRANDONUSERID}> you have been summoned!`);
                 }else{
